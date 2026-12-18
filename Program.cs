@@ -1,37 +1,42 @@
 ﻿using System;
+using System.IO;
+using System.Collections.Generic;
+
 class Program
 {
     static void Main()
     {
-        string[] monthNames =
-        {
-            "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-            "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-        };
+        string filePath = "../../../Files/Letters.txt";
+        string text = File.ReadAllText(filePath);
 
-        // Ключ — название месяца, значение — массив из 30 температур
-        var temperature = new Dictionary<string, int[]>();
-        foreach (string month in monthNames)
+        // Создаём список символов из прочитанного текста
+        List<char> chars = new List<char>(text);
+
+        int countVowels = 0;
+        int countConsonants = 0;
+
+        string vowelsList = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouAEIOU";
+
+        // Перебираем элементы списка
+        for (int i = 0; i < chars.Count; i++)
         {
-            var days = new int[30];
-            for (int d = 0; d < days.Length; d++)
-                days[d] = Random.Shared.Next(-20, 36);
-            temperature[month] = days; 
+            char currentChar = chars[i];
+
+            // Проверяем, является ли символ буквой
+            if (char.IsLetter(currentChar))
+            {
+                if (vowelsList.IndexOf(currentChar) >= 0)
+                {
+                    countVowels++;
+                }
+                else
+                {
+                    countConsonants++;
+                }
+            }
         }
 
-        Dictionary<string, double> averages = AverageByMonth(temperature);
-        
-        var sorted = averages.OrderBy(p => p.Value);
-
-        foreach (var pair in sorted) // каждая pair — KeyValuePair со свойствами Key и Value
-            Console.WriteLine($"{pair.Key,-10} {pair.Value,6:F1}");
-    }
-
-    static Dictionary<string, double> AverageByMonth(Dictionary<string, int[]> temps)
-    {
-        var result = new Dictionary<string, double>();
-        foreach (var pair in temps)
-            result[pair.Key] = pair.Value.Average(); // Average() — тоже LINQ, для int[] вернёт double
-        return result;
+        Console.WriteLine($"Гласных букв: {countVowels}");
+        Console.WriteLine($"Согласных букв: {countConsonants}");
     }
 }
